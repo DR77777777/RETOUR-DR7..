@@ -1,0 +1,294 @@
+<!doctype html> 
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RETOUR DR7</title>
+  <style>
+    :root {
+      --accent: #7c3aed;
+      --muted: #9aa4b2;
+      --white: #e6eef8;
+      --bg1: #071025;
+      --bg2: #081028;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 60%);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .card {
+      position: relative;
+      z-index: 10;
+      width: min(960px, 100%);
+      padding: clamp(20px, 4vw, 48px);
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      box-shadow: 0 15px 50px rgba(2, 6, 23, 0.9), 0 0 25px rgba(124, 58, 237, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      text-align: center;
+      animation: fadeIn 1.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: clamp(28px, 7vw, 64px);
+      margin: 0 0 14px;
+      color: var(--accent);
+      text-shadow: 0 0 15px rgba(124, 58, 237, 0.5);
+      letter-spacing: 1px;
+    }
+
+    p.lead { margin: 0 0 24px; color: var(--muted); font-size: clamp(1rem, 2.5vw, 1.4rem); }
+
+    .countdown {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .unit {
+      background: rgba(255, 255, 255, 0.07);
+      padding: 20px 24px;
+      border-radius: 18px;
+      min-width: 100px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .unit:hover { transform: translateY(-6px) scale(1.05); box-shadow: 0 6px 20px rgba(124, 58, 237, 0.6); }
+
+    .value { font-weight: 700; font-size: clamp(22px, 5vw, 36px); color: var(--white); }
+    .label { font-size: 13px; color: var(--muted); margin-top: 8px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    .small { font-size: clamp(12px, 3vw, 15px); color: var(--muted); margin-top: 16px; }
+
+    .secret-code { margin-top: 30px; }
+    .secret-code input {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      text-align: center;
+      background: rgba(255,255,255,0.1);
+      color: var(--white);
+      width: 220px;
+    }
+    .secret-code button {
+      margin-left: 10px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .secret-code button:hover { background: #5b21b6; transform: scale(1.05); }
+
+    #code-message { margin-top: 15px; font-size: 14px; color: var(--muted); }
+
+    footer { margin-top: 28px; color: var(--muted); font-size: clamp(11px, 2.5vw, 14px); }
+
+    /* Added links style */
+    .links {
+      margin-top: 16px;
+      font-size: clamp(12px, 3vw, 16px);
+      color: var(--accent);
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600; 
+      transition: color 0.3s ease;
+    }
+    .links a:hover {
+      color: #5b21b6;
+      text-decoration: underline;
+    }
+
+    /* Nouveau style pour le texte "mis à jour souvent ..." */
+    .update-info {
+      font-size: clamp(10px, 2.5vw, 12px);
+      color: var(--muted);
+      margin-top: 12px;
+      font-style: italic;
+    }
+
+    canvas { position: fixed; top: 0; left: 0; z-index: 1; }
+
+    audio {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 100;
+      opacity: 0.9;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+      backdrop-filter: blur(10px);
+    }
+
+    @media (max-width: 600px) {
+      .unit { flex: 1 1 40%; min-width: auto; padding: 16px; }
+      audio { width: 90%; left: 50%; transform: translateX(-50%); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg"></canvas>
+
+  <main class="card">
+    <h1>RETOUR DR7</h1>
+    <p class="lead">Retour dans :</p>
+
+    <div id="countdown" class="countdown" aria-live="polite">
+      <div class="unit"><div id="days" class="value">000</div><div class="label">Jours</div></div>
+      <div class="unit"><div id="hours" class="value">00</div><div class="label">Heures</div></div>
+      <div class="unit"><div id="minutes" class="value">00</div><div class="label">Minutes</div></div>
+      <div class="unit"><div id="seconds" class="value">00</div><div class="label">Secondes</div></div>
+    </div>
+
+    <div class="small">La minuterie s’arrête le <strong>10 août à 23h50 2026</strong>.</div>
+
+    <!-- Zone code secret -->
+    <div class="secret-code">
+      <input type="text" id="secretInput" placeholder="Entre ton code 🔑">
+      <button onclick="checkCode()">Valider</button>
+      <div id="code-message"></div>
+    </div>
+
+    <!-- Texte ajouté en petit -->
+    <div class="update-info">
+      il aura des mises à jour souvent, pour en savoir plus rejoins le <a href="https://discord.gg/zZhEArKXgx" target="_blank" style="color: var(--accent); text-decoration: underline;">Discord</a>.
+    </div>
+
+    <footer>CHAUD DE RE VOIR LE PRIME DE DR7 🔥</footer>
+
+    <!-- Added links -->
+    <div class="links">
+      <a href="https://www.tiktok.com/@dr7_667" target="_blank" rel="noopener noreferrer">TikTok </a>
+      <a href="https://discord.gg/zZhEArKXgx" target="_blank" rel="noopener noreferrer">Discord </a>
+    </div>
+
+  </main>
+
+  <audio autoplay loop controls>
+    <source src="https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Funkmammoth/Space_Base/03_Funkmammoth_-_Living_Life.mp3" type="audio/mpeg"> 
+    Ton navigateur ne supporte pas l'audio.
+  </audio>
+
+  <script>
+    // Minuteur fixé au 10 août 2026 à 23h50
+    const endDate = new Date(`2026-08-10T23:50:00`);
+    const elDays = document.getElementById('days');
+    const elHours = document.getElementById('hours');
+    const elMinutes = document.getElementById('minutes');
+    const elSeconds = document.getElementById('seconds');
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function render() {
+      const now = new Date();
+      let diff = Math.floor((endDate - now) / 1000);
+      if (diff < 0) diff = 0;
+      const days = Math.floor(diff / (24 * 3600));
+      const hours = Math.floor((diff % (24 * 3600)) / 3600);
+      const minutes = Math.floor((diff % 3600) / 60);
+      const seconds = diff % 60;
+      elDays.textContent = days;
+      elHours.textContent = pad(hours);
+      elMinutes.textContent = pad(minutes);
+      elSeconds.textContent = pad(seconds);
+      if (diff === 0) {
+        document.querySelector('.lead').textContent = "C’est l'heure du RETOUR DR7 !";
+        clearInterval(timer);
+      }
+    }
+    render();
+    const timer = setInterval(render, 1000);
+
+    // Vérification code secret
+    function checkCode() {
+      const input = document.getElementById("secretInput").value.trim();
+      const message = document.getElementById("code-message");
+
+      if (input === "667") {
+        message.textContent = "GG mec 🚀 viens privé TikTok pour savoir ce que t’as gagné 👉 (tiktok dr7_667)";
+        message.style.color = "#22c55e";
+      } else if (input.toUpperCase() === "DR7") {
+        message.textContent = "Code spécial trouvé 🔥 viens privé TikTok pour prouver que t’as bien eu le code et obtenir ton rôle Discord secret 🔑";
+        message.style.color = "#3b82f6";
+      } else if (input === "667_DR7_667") {
+        message.textContent = "🎉 Code ultime trouvé ! Viens TikTok 👉 tu peux réclamer soit une pub TikTok, soit une photo de profil gratuite 🎁";
+        message.style.color = "#f59e0b";
+      } else {
+        message.textContent = "❌ Code invalide, réessaye...";
+        message.style.color = "#ef4444";
+      }
+    }
+
+    // Canvas DR7
+    const canvas = document.getElementById('bg');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    class DR7Particle {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.speedY = 0.3 + Math.random() * 0.5;
+        this.fontSize = 18 + Math.random() * 24;
+        this.opacity = 0.08 + Math.random() * 0.25;
+        this.text = "DR7";
+        this.color = `rgba(124, 58, 237, ${this.opacity})`;
+      }
+      update() {
+        this.y += this.speedY;
+        if (this.y > canvas.height + this.fontSize) {
+          this.reset(); this.y = -this.fontSize;
+        }
+      }
+      draw() {
+        ctx.font = `${this.fontSize}px Arial Black`;
+        ctx.fillStyle = this.color;
+        ctx.fillText(this.text, this.x, this.y);
+      }
+    }
+    const particles = [];
+    for (let i = 0; i < 60; i++) { particles.push(new DR7Particle()); }
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(animate);
+    }
+    animate();
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
